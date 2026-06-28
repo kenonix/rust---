@@ -1,0 +1,19 @@
+# 빌드 생성물
+target/
+Cargo.lock
+
+# IDE 설정
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS 파일
+.DS_Store
+Thumbs.db
+
+# 임시 파일
+*.log
+tmp/
+temp/
