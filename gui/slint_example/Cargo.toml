@@ -1,0 +1,27 @@
+[package]
+name = "slint_gui_example"
+version = "0.1.0"
+edition = "2021"
+
+# =============================================================================
+# 🛠️ [문제 발생 원인 및 해결 과정 주석]
+# =============================================================================
+# 1. [1차 문제]: 리눅스 환경에서 Slint 기본 설정(default-features) 빌드 시
+#    `yeslogic-fontconfig-sys` 크레이트가 C 라이브러리(`fontconfig-devel` / `libfontconfig1-dev`)를
+#    `pkg-config`로 탐색하다 패키지가 없어서 빌드 패닉(`exit status 101`)이 발생함.
+#
+# 2. [2차 시도 및 문제]: `RUST_FONTCONFIG_DLOPEN=1` 환경변수로 동적 로드를 시도했으나,
+#    Slint 내부의 `fontique` 폰트 파서 모듈과 심볼 불일치(`E0432 unresolved imports`) 오류가 발생함.
+#
+# 3. [3차 호환성 문제]: `compat-1-6` 기능 이름 대신 최신 Slint 호환 기능인 `compat-1-0`으로 수정.
+#
+# 4. [최종 근본 해결책]: `default-features = false`로 C/System 패키지 의존성을 완전히 제거하고,
+#    100% 순수 Rust 기반 그래픽 렌더러인 `renderer-femtovg`와 `backend-winit`을 명시적으로 활성화함.
+#    이로써 C 디벨롭먼트 라이브러리 설치 없이도 순수 Rust 환경에서 안정적으로 컴파일 및 실행됨.
+# =============================================================================
+
+[dependencies]
+slint = { version = "1.6", default-features = false, features = ["backend-winit", "renderer-femtovg", "compat-1-0"] }
+
+[build-dependencies]
+slint-build = "1.6"

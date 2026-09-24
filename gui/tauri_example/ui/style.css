@@ -1,0 +1,205 @@
+/* Tauri UI Modern Dark/Light Theme Stylesheet */
+:root {
+    --primary-color: #6366f1;
+    --secondary-color: #64748b;
+    --danger-color: #ef4444;
+    --bg-color: #0f172a;
+    --card-bg: #1e293b;
+    --card-border: #334155;
+    --text-color: #f8fafc;
+    --subtext-color: #94a3b8;
+    --accent-green: #10b981;
+    --accent-pink: #ec4899;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    margin: 0;
+    padding: 24px 16px;
+}
+
+.container {
+    max-width: 620px;
+    margin: 0 auto;
+}
+
+header {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+header h1 {
+    margin: 0 0 8px 0;
+    font-size: 22px;
+    color: var(--primary-color);
+}
+
+header p {
+    margin: 0;
+    font-size: 13px;
+    color: var(--subtext-color);
+}
+
+hr {
+    border: none;
+    height: 1px;
+    background-color: var(--card-border);
+    margin-bottom: 20px;
+}
+
+.card {
+    background-color: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    padding: 18px 20px;
+    margin-bottom: 18px;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+}
+
+.card h3 {
+    margin-top: 0;
+    margin-bottom: 8px;
+    font-size: 16px;
+    color: #cbd5e1;
+}
+
+.subtitle {
+    margin-top: 0;
+    margin-bottom: 12px;
+    font-size: 12px;
+    color: var(--subtext-color);
+}
+
+.input-group {
+    display: flex;
+    align-items: center;
+    margin-bottom: 12px;
+}
+
+.input-group label {
+    width: 120px;
+    font-size: 14px;
+}
+
+.input-group input[type="text"] {
+    flex: 1;
+    padding: 8px 12px;
+    background-color: #0f172a;
+    border: 1px solid var(--card-border);
+    color: var(--text-color);
+    border-radius: 6px;
+    font-size: 14px;
+}
+
+.input-group input[type="range"] {
+    flex: 1;
+}
+
+.counter-box {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 12px;
+}
+
+.count-text {
+    flex: 1;
+    text-align: center;
+    font-size: 20px;
+    font-weight: bold;
+    color: var(--accent-pink);
+}
+
+.btn {
+    padding: 8px 16px;
+    border: none;
+    border-radius: 6px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.2s;
+}
+
+.btn-primary { background-color: var(--primary-color); color: white; }
+.btn-secondary { background-color: var(--secondary-color); color: white; }
+.btn-danger { background-color: var(--danger-color); color: white; }
+
+.btn:hover { opacity: 0.9; }
+
+/* 캔버스 스타일 */
+canvas {
+    display: block;
+    background-color: #090d16;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    max-width: 100%;
+}
+
+.controls-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+    font-size: 13px;
+}
+
+.controls-row label {
+    font-size: 13px;
+    color: var(--subtext-color);
+}
+
+.controls-row input[type="range"] {
+    flex: 1;
+}
+
+/* 이미지 크롭 그리드 스타일 */
+.crop-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 14px;
+    margin-top: 12px;
+}
+
+.crop-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.crop-label {
+    font-size: 12px;
+    color: var(--subtext-color);
+    margin-bottom: 6px;
+    text-align: center;
+}
+
+.crop-box {
+    border: 2px solid var(--primary-color);
+    border-radius: 8px;
+}
+
+.circle-crop {
+    border-radius: 50% !important;
+}
+
+.result-card {
+    background-color: #1e1b4b;
+    border: 1px solid #4338ca;
+}
+
+.result-box p {
+    margin: 6px 0;
+    font-size: 14px;
+}
+
+.rust-badge {
+    margin-top: 12px !important;
+    padding: 10px 14px;
+    background-color: #0f172a;
+    color: #38bdf8;
+    border-radius: 6px;
+    font-family: monospace;
+    font-size: 13px;
+    border: 1px solid #0284c7;
+}

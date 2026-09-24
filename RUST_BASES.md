@@ -111,7 +111,33 @@ match color { Color::Red(v) => println!("빨간색: {}", v), ... }
 ### Result<T, E> 타입
 - 성공/실패를 나타내는 enum
 - `Ok(value)` 또는 `Err(error)` 두 가지 경우만 가능
-- `.ok()`은 실패 시 `None`을 반환하는 변환 함수
+
+#### `.ok()` - 실패 시 `None` 반환
+```rust
+let result: Option<i32> = Some(42).ok(); // None (실패할 수 있음)
+let r2: Option<i32> = Ok(10).ok(); // 10 (성공)
+```
+
+#### Result 메서드 - `read_line()` 등에 붙는 것들
+- `read_line()`은 `Result<String, Error>`를 반환하므로 다음 메서드를 사용 가능
+
+| 메서드 | 설명 | 예시 |
+|--------|------|------|
+| `.expect("메시지")` | 실패 시 에러 메시지 출력 후 프로그램 종료 (panic) | `read_line().expect("입력 실패!")` → 성공: 문자열 반환, 실패: "입력 실패!" 출력 후 종료 |
+| `.unwrap()` | 실패 시 빈 에러(`""`)만 출력 후 프로그램 종료 (panic) | `result.unwrap()` → 성공: 값 반환, 실패: "" 출력 후 종료 |
+| `.unwrap_or(default)` | 실패 시 기본값 반환 (panic 없이!) | `Ok(5).unwrap_or(0)` → 5, `Err("에러").unwrap_or(0)` → 0 |
+| `.map(func)` | 성공일 때만 함수 적용 (실패 시 원본 유지) | `Ok(10).map(|x| x * 2)` → 20, `Err(...).map(...)` → Err 유지 |
+| `.and_then(func)` | 성공일 때 다음 Result로 변환 가능 | `Ok(5).and_then(|x| Ok(x + 3))` → Ok(8) |
+
+```rust
+use std::io::{self, Read};
+let mut name = String::new();
+// .expect() 사용: 실패 시 메시지 출력 후 종료
+io::stdin().read_line(&mut name).expect("입력 실패!");
+println!("안녕하세요, {}님!", name.trim());
+```
+
+---
 
 ### Option<T> 타입
 - 값이 있을 수도 있고 없을 수도 있는 경우
@@ -250,6 +276,89 @@ sum += value;                     // ✅ 정상
 
 ---
 
+## 12. Cargo 사용법 (examples/00_cargo.toml)
+
+### Cargo.toml 기본 구조
+```toml
+[package]
+name = "my-rust-app"        # 프로젝트 이름
+version = "0.1.0"            # 버전
+edition = "2021"             # Rust 에디션 (2021 권장)
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }  # 외부 의존성 추가
+```
+
+### 주요 명령어
+| 명령어 | 설명 |
+|--------|------|
+| `cargo new <이름>` | 새 프로젝트 생성 |
+| `cargo build` | 소스 코드 컴파일 (디버깅 모드) |
+| `cargo build --release` | 최적화 컴파일 (배포용, 빠름) |
+| `cargo run` | 빌드 후 실행 (`cargo build && cargo run`) |
+| `cargo test` | 테스트 실행 |
+| `cargo clippy` | 코드 품질 분석 및 개선 제안 |
+| `cargo fmt` | 코드 포맷팅 자동 적용 |
+
+### 의존성 관리
+```toml
+[dependencies]
+# 기본 의존성 (dev도 가능)
+serde = "1"
+
+# dev-dependencies: 테스트/디버깅에서만 사용
+[dev-dependencies]
+criterion = { version = "0.5", features = ["html_reports"] }
+```
+
+### Workspace (다중 프로젝트)
+```toml
+# workspace/Cargo.toml
+[workspace]
+members = [
+    "app1",
+    "app2",
+    ".cargo-workspace/lib"
+]
+```
+
+---
+
+## 13. Trait(트릿) - 인터페이스/추상화 (객체지향 유사 기능)
+
+### 기본 개념
+- Rust는 전통적인 클래스 기반 OOP를 지원하지 않음
+- 대신 **Trait**으로 인터페이스/추상화 구현 가능
+
+### Trait 정의 및 사용
+```rust
+trait Drawable {
+    fn draw(&self);
+}
+
+struct Circle { radius: f64 }
+
+impl Drawable for Circle {
+    fn draw(&self) { println!("원의 반지름: {}", self.radius); }
+}
+
+// 여러 Trait 구현 가능 (다중 상속의 대안!)
+trait Area { fn area(&self) -> f64; }
+trait Shape { fn perimeter(&self) -> f64; }
+
+impl Drawable for Circle { /* ... */ }
+impl Area for Circle    { /* ... */ }
+impl Shape for Circle   { /* ... */ }
+```
+
+### Trait Bound(제약조건)
+- 제네릭에 Trait 조건 추가 가능 (OOP의 다형성 구현!)
+```rust
+fn print_shape<T: Drawable>(shape: &T) { shape.draw(); }
+```
+
+---
+
 ## 📚 학습 순서 요약
 
 1. **변수와 타입** → 기본 데이터 타입 이해
@@ -263,6 +372,8 @@ sum += value;                     // ✅ 정상
 9. **표준 입출력** → 파일 읽기/쓰기, stdin/stdout
 10. **print!와 trim!** → 출력 함수 차이와 공백 제거
 11. **let vs let mut** → 불변 변수 vs 변수의 차이점
+12. **Cargo 사용법** → 프로젝트 빌드, 의존성 관리
+13. **Trait(트릿)** → 인터페이스/추상화, 다형성 구현
 
 ---
 
@@ -273,3 +384,4 @@ sum += value;                     // ✅ 정상
 - **에러 처리**: 런타임 에러 최소화 (panic 대신 Result/Option 사용)
 - **타입 추론**: 타입을 명시하지 않아도 자동으로 결정됨
 - **표준 입출력**: 파일 I/O, stdin/stdout 기본 기능
+- **Trait 시스템**: OOP의 인터페이스/다형성 구현 가능

@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tauri Rust Multimedia & Graph GUI</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- [헤더] -->
+        <header>
+            <h1>⚡ Tauri (Web UI + Rust) 멀티미디어 & 그래프 예제</h1>
+            <p>HTML5 Canvas 60FPS 애니메이션 + 이미지 크롭/스케일링 + Rust 비동기 IPC 연동</p>
+        </header>
+
+        <hr>
+
+        <!-- [섹션 1] 사용자 정보 & 카운터 -->
+        <section class="card">
+            <h3>1. 사용자 정보 & 카운터 (Rust IPC `invoke`)</h3>
+            <div class="input-group">
+                <label for="nameInput">이름:</label>
+                <input type="text" id="nameInput" value="Rust 개발자" placeholder="이름을 입력하세요">
+            </div>
+            <div class="input-group">
+                <label for="ageSlider">나이 (<span id="ageValue">25</span>세):</label>
+                <input type="range" id="ageSlider" min="0" max="100" value="25">
+            </div>
+            <div class="counter-box">
+                <button id="btnMinus" class="btn btn-danger">➖ 감소</button>
+                <span id="counterDisplay" class="count-text">0</span>
+                <button id="btnPlus" class="btn btn-primary">➕ 증가</button>
+                <button id="btnReset" class="btn btn-secondary">🔄 리셋</button>
+            </div>
+        </section>
+
+        <!-- [섹션 2] 정적 함수 그래프 (Static Math Graph) -->
+        <section class="card">
+            <h3>2. 📈 정적 함수 그래프 (Static Math Curve Canvas)</h3>
+            <p class="subtitle">수식: y = sin(x) * cos(x / 2) [HTML5 Canvas 2D 렌더링]</p>
+            <canvas id="staticCanvas" width="540" height="140"></canvas>
+        </section>
+
+        <!-- [섹션 3] 실시간 움직이는 오디오 파형 그래프 (60 FPS Animated Graph) -->
+        <section class="card">
+            <h3>3. 🎵 실시간 움직이는 오디오 파형 (60 FPS Animated Waveform & Spectrum)</h3>
+            <div class="controls-row">
+                <label>주파수 (<span id="freqValue">2.0</span>Hz):</label>
+                <input type="range" id="freqSlider" min="0.5" max="8.0" step="0.1" value="2.0">
+                <label>볼륨 (<span id="volValue">80</span>%):</label>
+                <input type="range" id="volSlider" min="0" max="1" step="0.05" value="0.8">
+            </div>
+            <canvas id="audioCanvas" width="540" height="160"></canvas>
+        </section>
+
+        <!-- [섹션 4] 사진 1개로 다양한 크기 & 영역 잘라내기 (Image Crop & Sizing) -->
+        <section class="card">
+            <h3>4. 🖼️ 사진 1개로 다양한 크기 & 영역 잘라내기 (Crop & Scale)</h3>
+            <p class="subtitle">하나의 원본 텍스처를 캔버스 및 CSS UV 좌표로 다양한 방식(크롭, 와이드, 원형)으로 출력합니다.</p>
+            
+            <div class="crop-grid">
+                <!-- 1) 원본 전체 -->
+                <div class="crop-item">
+                    <span class="crop-label">1) 원본 (100x100)</span>
+                    <canvas id="cropCanvasFull" width="100" height="100" class="crop-box"></canvas>
+                </div>
+                <!-- 2) 중앙 50% 크롭 -->
+                <div class="crop-item">
+                    <span class="crop-label">2) 중앙 50% 크롭</span>
+                    <canvas id="cropCanvasCenter" width="100" height="100" class="crop-box"></canvas>
+                </div>
+                <!-- 3) 좌상단 50% 크롭 -->
+                <div class="crop-item">
+                    <span class="crop-label">3) 좌상단 크롭</span>
+                    <canvas id="cropCanvasTopLeft" width="100" height="100" class="crop-box"></canvas>
+                </div>
+                <!-- 4) 우하단 50% 크롭 -->
+                <div class="crop-item">
+                    <span class="crop-label">4) 우하단 크롭</span>
+                    <canvas id="cropCanvasBottomRight" width="100" height="100" class="crop-box"></canvas>
+                </div>
+                <!-- 5) 원형 마스크 크롭 -->
+                <div class="crop-item">
+                    <span class="crop-label">5) 원형 크롭</span>
+                    <canvas id="cropCanvasCircle" width="100" height="100" class="crop-box circle-crop"></canvas>
+                </div>
+                <!-- 6) 와이드 배너 -->
+                <div class="crop-item">
+                    <span class="crop-label">6) 와이드 배너 (210x60)</span>
+                    <canvas id="cropCanvasWide" width="210" height="60" class="crop-box"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- [섹션 5] 실시간 결과 및 Rust IPC 바인딩 결과 -->
+        <section class="card result-card">
+            <h3>5. 실시간 상태 결과 & Rust IPC 수신</h3>
+            <div class="result-box">
+                <p id="msgGreeting">👋 안녕하세요, Rust 개발자 님! (25세)</p>
+                <p id="msgCounter">🔢 카운터 상태: 0</p>
+                <p id="msgAudioInfo">🎵 오디오 설정: 주파수 2.0Hz, 볼륨 80%</p>
+                <p id="msgRustReply" class="rust-badge">🦀 Rust IPC 응답: 대기 중...</p>
+            </div>
+        </section>
+    </div>
+
+    <!-- JS 스크립트 연결 -->
+    <script src="app.js"></script>
+</body>
+</html>

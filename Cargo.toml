@@ -1,8 +1,11 @@
 [package]
-name = "hello_rust"
+name = "dragon_killer"
 version = "0.1.0"
 edition = "2024"
 
 [[bin]]
-name = "hello_rust"
+name = "dragon_killer"
 path = "src/main.rs"
+
+[dependencies]
+rand = "0.8.5"  # 또는 "0.9"

@@ -1,0 +1,243 @@
+// =============================================================================
+// 🎨 Slint UI 종합 멀티미디어 & 그래프 마크업 파일 (appwindow.slint)
+// =============================================================================
+// 1) 기본 양방향 바인딩, 2) 정적 큐빅 베지어 부드러운 선 그래프, 3) 실시간 60FPS 첨점 없는 부드러운 오디오 파형 선(Path) 그래프,
+// 4) 사진 크기별 표시 및 크롭 기능을 정의합니다.
+
+import { Button, VerticalBox, HorizontalBox, LineEdit, Slider, CheckBox, GroupBox, ScrollView } from "std-widgets.slint";
+
+export component AppWindow inherits Window {
+    title: "Slint UI Rust Multimedia & Graph Example";
+    preferred-width: 640px;
+    preferred-height: 880px;
+    background: #181825;
+
+    // -------------------------------------------------------------------------
+    // [1. 상태 및 바인딩 속성]
+    // -------------------------------------------------------------------------
+    in-out property <string> user-name: "Rust 개발자";
+    in-out property <int> user-age: 25;
+    in-out property <int> count: 0;
+    in-out property <bool> is-checked: true;
+
+    // [2. 오디오 파형 및 애니메이션 속성 (60 FPS Rust 타이틀 갱신)]
+    in-out property <float> audio-freq: 2.0;
+    in-out property <float> audio-vol: 0.8;
+    in-out property <float> time-sec: 0.0;
+    in-out property <[float]> bar-heights: [0.3, 0.6, 0.9, 0.4, 0.7, 0.2, 0.8, 0.5, 0.9, 0.3, 0.6, 0.8, 0.4, 0.7, 0.5, 0.9];
+    
+    // 💡 [실시간 첨점 없는 부드러운 파형 애니메이션 선 경로]: Rust 큐빅 베지어 커브(Cubic Bezier) 생성 문자열
+    in-out property <string> wave-path-string: "M 0 75 L 600 75";
+
+    // [3. 실시간 생성 이미지 텍스처]
+    in-out property <image> sample-image;
+
+    // 콜백 정의
+    callback increment-count();
+    callback decrement-count();
+    callback reset-count();
+
+    ScrollView {
+        VerticalBox {
+            padding: 20px;
+            spacing: 16px;
+
+            // [제목 헤더]
+            Text {
+                text: "🦀 Slint UI 멀티미디어 & 매끄러운 곡선 그래프";
+                font-size: 20px;
+                font-weight: 700;
+                color: #89b4fa;
+                horizontal-alignment: center;
+            }
+
+            Text {
+                text: "XAML 마크업 + Cubic Bezier 커브 (첨점 없는 실시간 곡선) + Rust 60FPS 애니메이션";
+                font-size: 13px;
+                color: #a6adc8;
+                horizontal-alignment: center;
+            }
+
+            Rectangle { height: 1px; background: #313244; }
+
+            // -----------------------------------------------------------------
+            // [섹션 1] 사용자 정보 & 카운터
+            // -----------------------------------------------------------------
+            GroupBox {
+                title: "1. 사용자 정보 & 카운터 (양방향 바인딩 & 콜백)";
+                VerticalBox {
+                    spacing: 10px;
+                    HorizontalBox {
+                        Text { text: "이름: "; vertical-alignment: center; font-size: 14px; color: #cdd6f4; }
+                        LineEdit { text <=> root.user-name; }
+                        Text { text: "나이 (" + root.user-age + "세): "; vertical-alignment: center; font-size: 14px; color: #cdd6f4; }
+                        Slider {
+                            minimum: 0; maximum: 100; value: root.user-age;
+                            changed(val) => { root.user-age = Math.round(val); }
+                        }
+                    }
+                    HorizontalBox {
+                        Button { text: "➖ 감소"; clicked => { root.decrement-count(); } }
+                        Text { 
+                            text: "카운터: " + root.count; 
+                            font-size: 16px; font-weight: 700; color: #f38ba8;
+                            vertical-alignment: center; horizontal-alignment: center;
+                        }
+                        Button { text: "➕ 증가"; clicked => { root.increment-count(); } }
+                        Button { text: "🔄 리셋"; clicked => { root.reset-count(); } }
+                    }
+                }
+            }
+
+            // -----------------------------------------------------------------
+            // [섹션 2] 정적 부드러운 삼각함수 곡선 (Static Cubic Bezier Graph)
+            // -----------------------------------------------------------------
+            GroupBox {
+                title: "2. 📈 정적 삼각함수 곡선 (Cubic Bezier 매끄러운 곡선)";
+                VerticalBox {
+                    spacing: 8px;
+                    Text { 
+                        text: "수식: y = sin(x) * cos(x / 2) [큐빅 베지어 커브 적용 - 꺾임/첨점 0%]"; 
+                        font-size: 12px; color: #bac2de; 
+                    }
+                    
+                    // 캔버스 박스
+                    Rectangle {
+                        height: 140px;
+                        background: #1e1e2e;
+                        border-radius: 8px;
+                        border-width: 1px;
+                        border-color: #45475a;
+
+                        // [배경] 정적 막대 그래프
+                        HorizontalBox {
+                            padding: 10px;
+                            spacing: 4px;
+                            for h[idx] in [0.2, 0.45, 0.7, 0.88, 0.95, 0.85, 0.6, 0.25, 0.05, 0.2, 0.5, 0.75, 0.9, 0.8, 0.55, 0.3, 0.1, 0.35, 0.65, 0.85]: Rectangle {
+                                background: @linear-gradient(180deg, rgba(137, 180, 250, 0.3) 0%, rgba(49, 50, 68, 0.1) 100%);
+                                border-radius: 3px;
+                                height: parent.height * h;
+                                y: parent.height - self.height;
+                            }
+                        }
+
+                        // [전면] Slint Path로 구현한 첨점 없는 부드러운 큐빅 베지어 곡선
+                        Path {
+                            width: 100%;
+                            height: 100%;
+                            stroke: #89b4fa;
+                            stroke-width: 3px;
+                            fill: transparent;
+                            commands: "M 10 110 C 60 40, 110 10, 160 55 C 210 100, 260 70, 310 15 C 360 60, 410 115, 460 50 C 485 25, 510 50, 535 85";
+                        }
+                    }
+                }
+            }
+
+            // -----------------------------------------------------------------
+            // [섹션 3] 실시간 움직이는 오디오 부드러운 파형 (Animated Smooth Cubic Wave)
+            // -----------------------------------------------------------------
+            GroupBox {
+                title: "3. 🎵 실시간 움직이는 오디오 파형 (60 FPS 첨점 없는 부드러운 파형)";
+                VerticalBox {
+                    spacing: 10px;
+
+                    // 파형 컨트롤 조작 슬라이더
+                    HorizontalBox {
+                        Text { text: "주파수 (Hz): " + Math.round(root.audio-freq * 10) / 10; font-size: 13px; color: #cdd6f4; vertical-alignment: center; }
+                        Slider { minimum: 0.5; maximum: 8.0; value <=> root.audio-freq; }
+                        Text { text: "볼륨: " + Math.round(root.audio-vol * 100) + "%"; font-size: 13px; color: #cdd6f4; vertical-alignment: center; }
+                        Slider { minimum: 0.0; maximum: 1.0; value <=> root.audio-vol; }
+                    }
+
+                    // 애니메이션 모니터 캔버스 (부드러운 곡선 선 + 이퀄라이저 막대)
+                    Rectangle {
+                        height: 150px;
+                        background: #11111b;
+                        border-radius: 8px;
+                        border-width: 1px;
+                        border-color: #38bdf8;
+
+                        // 1) 스펙트럼 이퀄라이저 막대
+                        HorizontalBox {
+                            padding: 12px;
+                            spacing: 4px;
+                            for h[idx] in root.bar-heights: Rectangle {
+                                background: @linear-gradient(180deg, rgba(243, 139, 168, 0.6) 0%, rgba(166, 227, 161, 0.4) 50%, rgba(137, 180, 250, 0.2) 100%);
+                                border-radius: 3px;
+                                height: (parent.height - 24px) * h * root.audio-vol;
+                                y: parent.height - self.height;
+                            }
+                        }
+
+                        // 2) 💡 [60 FPS 실시간 첨점 없는 큐빅 베지어 부드러운 곡선]: Rust에서 바인딩받은 wave-path-string
+                        Path {
+                            width: 100%;
+                            height: 100%;
+                            stroke: #38bdf8;
+                            stroke-width: 3.5px;
+                            fill: transparent;
+                            commands: root.wave-path-string;
+                        }
+                    }
+                }
+            }
+
+            // -----------------------------------------------------------------
+            // [섹션 4] 사진 1개로 다양한 크기 & 잘라내기 표기 (Image Crop & Sizing)
+            // -----------------------------------------------------------------
+            GroupBox {
+                title: "4. 🖼️ 사진 1개로 다양한 크기 & 영역 잘라내기 (Image Crop & Sizing)";
+                VerticalBox {
+                    spacing: 8px;
+                    Text { 
+                        text: "Rust에서 동적 RGBA 텍스처를 전달받아 다양한 피팅 모드(Fill, Contain, Cover)로 출력합니다."; 
+                        font-size: 12px; color: #bac2de; 
+                    }
+
+                    HorizontalBox {
+                        spacing: 12px;
+                        alignment: space-around;
+
+                        VerticalBox {
+                            spacing: 4px;
+                            Text { text: "1) 원본 (80x80)"; font-size: 12px; color: #cdd6f4; horizontal-alignment: center; }
+                            Image { source: root.sample-image; width: 80px; height: 80px; image-fit: fill; }
+                        }
+
+                        VerticalBox {
+                            spacing: 4px;
+                            Text { text: "2) 와이드 (160x80)"; font-size: 12px; color: #cdd6f4; horizontal-alignment: center; }
+                            Image { source: root.sample-image; width: 160px; height: 80px; image-fit: fill; }
+                        }
+
+                        VerticalBox {
+                            spacing: 4px;
+                            Text { text: "3) 비율맞춤 (Contain)"; font-size: 12px; color: #cdd6f4; horizontal-alignment: center; }
+                            Image { source: root.sample-image; width: 120px; height: 80px; image-fit: contain; }
+                        }
+
+                        VerticalBox {
+                            spacing: 4px;
+                            Text { text: "4) 꽉차게 크롭 (Cover)"; font-size: 12px; color: #cdd6f4; horizontal-alignment: center; }
+                            Image { source: root.sample-image; width: 80px; height: 80px; image-fit: cover; }
+                        }
+                    }
+                }
+            }
+
+            // -----------------------------------------------------------------
+            // [섹션 5] 실시간 상태 요약
+            // -----------------------------------------------------------------
+            GroupBox {
+                title: "5. 실시간 상태 결과 (State View)";
+                VerticalBox {
+                    spacing: 6px;
+                    Text { text: "👋 사용자: " + root.user-name + " (" + root.user-age + "세)"; font-size: 13px; color: #a6e3a1; }
+                    Text { text: "🔢 카운터: " + root.count; font-size: 13px; color: #89b4fa; }
+                    Text { text: "🎵 오디오 설정: 주파수 " + (Math.round(root.audio-freq * 10) / 10) + "Hz, 볼륨 " + Math.round(root.audio-vol * 100) + "%"; font-size: 13px; color: #fab387; }
+                }
+            }
+        }
+    }
+}

@@ -20,4 +20,8 @@ fn main() {
         .expect("유효한 숫자만 입력해주세요!");
     
     println!("\n{}의 제곱은 {}입니다!", number, number * number);
+
+    // 💡 참고: 파일 읽기/쓰기/이어쓰기 등 상세한 파일 시스템 입출력 예제는
+    //    `examples/12_file_io.rs` 파일에서 확인하실 수 있습니다.
 }
+
